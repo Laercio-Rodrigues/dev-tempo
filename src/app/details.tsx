@@ -1,4 +1,3 @@
-
 import { WeatherCard } from "@/components/weatherCard";
 import { getCurrentWeather } from "@/services/weatherServices";
 import { detailsStyles } from "@/styles/details.stylles";
@@ -15,9 +14,6 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-// ScrollView = Renderiza tudo na tela (poucos itens)
-// FlatList = Renderiza por demanda (muitos itens)
-
 export default function Details() {
   const [loading, setLoading] = useState<boolean>(false);
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
@@ -33,14 +29,14 @@ export default function Details() {
   const getWeatherData = async () => {
     setLoading(true);
     setError(null);
+    // Limpa o clima antigo para uma busca que falha não mostrar dados da anterior
+    setWeatherData(null);
 
     const result = await getCurrentWeather(cityName as string);
 
     setLoading(false);
 
     if (result.success) {
-      console.log(result.data)
-
       setWeatherData(result.data);
     } else {
       setError(result.error);
@@ -51,13 +47,11 @@ export default function Details() {
     <SafeAreaView style={detailsStyles.safeArea}>
       <StatusBar barStyle="dark-content" />
       <ScrollView style={detailsStyles.container}>
-        <TouchableOpacity style={detailsStyles.backButton}>
-          <Text
-            style={detailsStyles.backButtonText}
-            onPress={() => router.back()}
-          >
-            Voltar
-          </Text>
+        <TouchableOpacity
+          style={detailsStyles.backButton}
+          onPress={() => router.back()}
+        >
+          <Text style={detailsStyles.backButtonText}>Voltar</Text>
         </TouchableOpacity>
 
         <View>
@@ -72,9 +66,26 @@ export default function Details() {
           </View>
         )}
 
+        {/* Este bloco será substituído pelo seu componente de erro.
+            Só aparece com a busca terminada (!loading) e com mensagem de erro */}
+        {!loading && error && (
+          <View style={detailsStyles.erroContainer}>
+            <Text style={detailsStyles.errorText}>{error}</Text>
+
+            {/* Reaproveita getWeatherData, que refaz a busca com o mesmo cityName */}
+            <TouchableOpacity
+              onPress={getWeatherData}
+              style={detailsStyles.retryButton}
+            >
+              <Text style={detailsStyles.retryButtonText}>
+                Tentar Novamente
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         {!loading && !error && weatherData && (
-          <WeatherCard weather={weatherData}/>
+          <WeatherCard weather={weatherData} />
         )}
       </ScrollView>
     </SafeAreaView>
